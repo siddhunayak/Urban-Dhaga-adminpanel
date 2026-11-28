@@ -14,6 +14,7 @@ import {
   Package,
 } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { resolveMerchandiseGstRate } from "@/lib/gst";
 import { generateQuotationPDF } from "@/lib/pdf-generator";
 
 interface CustomerOption {
@@ -185,8 +186,11 @@ export default function NewQuotationPage() {
       return copy;
     });
 
-    if (prod.gstRate && index === 0) {
-      setGstRate(prod.gstRate);
+    if (index === 0) {
+      const resolvedGst = resolveMerchandiseGstRate(prod.name, prod.category) ?? prod.gstRate;
+      if (typeof resolvedGst === "number") {
+        setGstRate(resolvedGst);
+      }
     }
   };
 
@@ -715,8 +719,8 @@ export default function NewQuotationPage() {
                   onChange={(e) => setGstRate(Number(e.target.value))}
                   className="mt-1 w-full px-3 py-1.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg"
                 >
-                  <option value={5}>5% GST (Apparel & T-Shirts)</option>
-                  <option value={12}>12% GST (Hoodies & Fleece)</option>
+                  <option value={5}>5% GST (Merchandise: Round Neck, Polo, Oversized, Hoodies, Zipper, Varsity)</option>
+                  <option value={12}>12% GST (Standard Textile / Accessories)</option>
                   <option value={18}>18% GST (Corporate Kits, Drinkware, Tech)</option>
                 </select>
               </div>

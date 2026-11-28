@@ -171,11 +171,11 @@ async function main() {
   const prodHoodie = await prisma.product.create({
     data: {
       sku: "UD-HOD-002",
-      name: "Premium Brushed Fleece Zip Hoodie (380 GSM)",
+      name: "Premium Brushed Fleece Hoodie (380 GSM)",
       category: "APPAREL",
-      description: "Heavyweight 380 GSM brushed fleece hoodie featuring double-layered hood, kangaroo pockets, metal eyelets and premium YKK metallic zipper.",
+      description: "Heavyweight 380 GSM brushed fleece pullover hoodie featuring double-layered hood, kangaroo pockets and ribbed cuffs.",
       basePrice: 1150,
-      gstRate: 12.0,
+      gstRate: 5.0,
       hsnCode: "6110",
       material: "80% Cotton / 20% Polyester Heavy Fleece, 380 GSM",
       leadTimeDays: 10,
@@ -261,6 +261,125 @@ async function main() {
       },
     },
   });
+
+  await Promise.all([
+    prisma.product.create({
+      data: {
+        sku: "UD-RNT-001",
+        name: "Classic Round Neck T-Shirt (180 GSM)",
+        category: "APPAREL",
+        description: "Everyday 100% combed cotton classic round neck t-shirt, bio-washed and pre-shrunk for corporate events and team uniforms.",
+        basePrice: 320,
+        gstRate: 5.0,
+        hsnCode: "6109",
+        material: "100% Combed Cotton, 180 GSM, Bio-washed",
+        leadTimeDays: 6,
+        images: JSON.stringify([
+          "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&auto=format&fit=crop&q=80",
+        ]),
+        pricingTiers: {
+          create: [
+            { minQty: 50, maxQty: 99, unitPrice: 320 },
+            { minQty: 100, maxQty: 299, unitPrice: 280 },
+            { minQty: 300, maxQty: null, unitPrice: 245 },
+          ],
+        },
+        variants: {
+          create: [
+            { sku: "UD-RNT-001-BLK-M", size: "M", color: "Jet Black", colorHex: "#111827", currentStock: 220, lowStockThreshold: 40 },
+            { sku: "UD-RNT-001-WHT-L", size: "L", color: "Pure White", colorHex: "#F8FAFC", currentStock: 180, lowStockThreshold: 40 },
+          ],
+        },
+      },
+    }),
+    prisma.product.create({
+      data: {
+        sku: "UD-POL-001",
+        name: "Classic Pique Polo T-Shirt (220 GSM)",
+        category: "APPAREL",
+        description: "Breathable honeycomb pique polo with structured flat-knit collar and two-button placket for embroidered corporate branding.",
+        basePrice: 520,
+        gstRate: 5.0,
+        hsnCode: "6105",
+        material: "Combed Cotton Pique, 220 GSM",
+        leadTimeDays: 7,
+        images: JSON.stringify([
+          "https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?w=800&auto=format&fit=crop&q=80",
+        ]),
+        pricingTiers: {
+          create: [
+            { minQty: 50, maxQty: 99, unitPrice: 520 },
+            { minQty: 100, maxQty: 299, unitPrice: 460 },
+            { minQty: 300, maxQty: null, unitPrice: 410 },
+          ],
+        },
+        variants: {
+          create: [
+            { sku: "UD-POL-001-NVY-M", size: "M", color: "Classic Navy", colorHex: "#1E293B", currentStock: 150, lowStockThreshold: 30 },
+            { sku: "UD-POL-001-BLK-L", size: "L", color: "Jet Black", colorHex: "#111827", currentStock: 140, lowStockThreshold: 30 },
+          ],
+        },
+      },
+    }),
+    prisma.product.create({
+      data: {
+        sku: "UD-ZIP-001",
+        name: "Heavyweight Fleece Zipper (380 GSM)",
+        category: "APPAREL",
+        description: "Full-zip 380 GSM brushed fleece jacket with YKK metallic zipper, split kangaroo pockets, and brushed interior.",
+        basePrice: 1220,
+        gstRate: 5.0,
+        hsnCode: "6110",
+        material: "80% Cotton / 20% Polyester Heavy Fleece, 380 GSM",
+        leadTimeDays: 10,
+        images: JSON.stringify([
+          "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&auto=format&fit=crop&q=80",
+        ]),
+        pricingTiers: {
+          create: [
+            { minQty: 50, maxQty: 99, unitPrice: 1220 },
+            { minQty: 100, maxQty: 299, unitPrice: 1050 },
+            { minQty: 300, maxQty: null, unitPrice: 950 },
+          ],
+        },
+        variants: {
+          create: [
+            { sku: "UD-ZIP-001-BLK-M", size: "M", color: "Jet Black", colorHex: "#111827", currentStock: 90, lowStockThreshold: 20 },
+            { sku: "UD-ZIP-001-CHR-L", size: "L", color: "Charcoal Grey", colorHex: "#334155", currentStock: 75, lowStockThreshold: 20 },
+          ],
+        },
+      },
+    }),
+    prisma.product.create({
+      data: {
+        sku: "UD-VAR-001",
+        name: "Custom Varsity Jacket (400 GSM)",
+        category: "APPAREL",
+        description: "Signature 400 GSM fleece varsity jacket with contrast sleeves, striped rib-knit trim, and snap-button front.",
+        basePrice: 1480,
+        gstRate: 5.0,
+        hsnCode: "6101",
+        material: "Heavyweight Fleece & Rib Knit, 400 GSM",
+        leadTimeDays: 12,
+        images: JSON.stringify([
+          "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&auto=format&fit=crop&q=80",
+        ]),
+        pricingTiers: {
+          create: [
+            { minQty: 50, maxQty: 99, unitPrice: 1480 },
+            { minQty: 100, maxQty: 299, unitPrice: 1320 },
+            { minQty: 300, maxQty: null, unitPrice: 1180 },
+          ],
+        },
+        variants: {
+          create: [
+            { sku: "UD-VAR-001-BLK-M", size: "M", color: "Black / Ivory", colorHex: "#111827", currentStock: 60, lowStockThreshold: 15 },
+            { sku: "UD-VAR-001-NVY-L", size: "L", color: "Navy / Cream", colorHex: "#1E293B", currentStock: 55, lowStockThreshold: 15 },
+          ],
+        },
+      },
+    }),
+  ]);
 
   // 5. Seed Customers
   const custCRED = await prisma.customer.create({
@@ -511,9 +630,9 @@ async function main() {
       discountPercent: 5.0,
       discountAmount: 21150,
       taxType: "CGST_SGST",
-      gstRate: 12.0,
-      taxAmount: 48222,
-      grandTotal: 450072,
+      gstRate: 5.0,
+      taxAmount: 20092.5,
+      grandTotal: 421943,
       advanceRequiredPercent: 50.0,
       paymentTerms: "50% advance on PO, 50% on delivery",
       estimatedDays: 12,
@@ -803,7 +922,7 @@ async function main() {
         entityType: "QUOTE",
         entityId: quote2.id,
         action: "CREATED",
-        description: "Quotation UD-QT-2026-0042 generated for Razorpay Software (₹4,50,072)",
+        description: "Quotation UD-QT-2026-0042 generated for Razorpay Software (₹4,21,943)",
         performedBy: "Pooja Nair",
       },
     }),

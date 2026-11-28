@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorize } from "@/lib/auth-server";
+import { resolveDefaultGstRate } from "@/lib/gst";
 import { generateNextOrderNumbers, runTxWithRetry } from "@/lib/sequence";
 import {
   computePaymentStatus,
@@ -158,10 +159,25 @@ export async function POST(request: Request) {
     if (!isOneOf(taxType, TAX_TYPES)) {
       return NextResponse.json({ error: "Invalid taxType (CGST_SGST or IGST)" }, { status: 400 });
     }
-    const gstRate =
-      body.gstRate !== undefined && body.gstRate !== null && body.gstRate !== ""
-        ? parseFiniteNumber(body.gstRate)
-        : 5.0;
+    const firstOrderItem = formattedItems[0];
+    let orderProduct: { gstRate: number; category: string } | null = null;
+    if (
+      (body.gstRate === undefined || body.gstRate === null || body.gstRate === "") &&
+      firstOrderItem?.sku &&
+      firstOrderItem.sku !== "UD-PROD"
+    ) {
+      orderProduct = await prisma.product.findUnique({
+        where: { sku: firstOrderItem.sku },
+        select: { gstRate: true, category: true },
+      });
+    }
+
+    const gstRate = resolveDefaultGstRate({
+      explicitGstRate: body.gstRate,
+      productGstRate: orderProduct?.gstRate,
+      name: firstOrderItem?.productName,
+      category: orderProduct?.category,
+    });
     if (gstRate === null || gstRate < 0 || gstRate > 28) {
       return NextResponse.json({ error: "GST rate must be between 0 and 28" }, { status: 400 });
     }

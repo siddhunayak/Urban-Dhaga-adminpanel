@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorize } from "@/lib/auth-server";
+import { resolveDefaultGstRate } from "@/lib/gst";
 import {
   isOneOf,
   parseFiniteNumber,
@@ -78,10 +79,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "basePrice must be zero or greater" }, { status: 400 });
   }
 
-  const gstRate =
-    body.gstRate !== undefined && body.gstRate !== null && body.gstRate !== ""
-      ? parseFiniteNumber(body.gstRate)
-      : 5.0;
+  const gstRate = resolveDefaultGstRate({
+    explicitGstRate: body.gstRate,
+    name,
+    category,
+  });
   if (gstRate === null || gstRate < 0 || gstRate > 28) {
     return NextResponse.json({ error: "gstRate must be between 0 and 28" }, { status: 400 });
   }

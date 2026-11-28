@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { resolveMerchandiseGstRate } from "@/lib/gst";
 
 interface PricingTier {
   id: string;
@@ -460,7 +461,15 @@ export default function ProductsPage() {
                 <label className="text-zinc-500 font-medium">Category</label>
                 <select
                   value={formData.category}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
+                  onChange={(e) => {
+                    const category = e.target.value;
+                    const merchRate = resolveMerchandiseGstRate(formData.name, category);
+                    setFormData((prev) => ({
+                      ...prev,
+                      category,
+                      gstRate: merchRate ?? (category === "APPAREL" ? 5.0 : 18.0),
+                    }));
+                  }}
                   className="mt-1 w-full px-3 py-1.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg"
                 >
                   <option value="APPAREL">Apparel</option>
@@ -511,6 +520,9 @@ export default function ProductsPage() {
                   onChange={(e) => setFormData((prev) => ({ ...prev, gstRate: Number(e.target.value) }))}
                   className="mt-1 w-full px-3 py-1.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg font-mono"
                 />
+                <p className="mt-1 text-[10px] text-zinc-500">
+                  Merchandise (Round Neck, Polo, Oversized, Hoodies, Zipper, Varsity): 5%
+                </p>
               </div>
             </div>
 

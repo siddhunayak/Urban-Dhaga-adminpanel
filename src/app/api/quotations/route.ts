@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorize } from "@/lib/auth-server";
+import { resolveDefaultGstRate } from "@/lib/gst";
 import { generateNextQuoteNumber, runTxWithRetry } from "@/lib/sequence";
 import {
   EMAIL_RE,
@@ -157,10 +158,24 @@ export async function POST(request: Request) {
     );
   }
 
-  const gstRate =
-    body.gstRate !== undefined && body.gstRate !== null && body.gstRate !== ""
-      ? parseFiniteNumber(body.gstRate)
-      : 5.0;
+  const firstItem = formattedItems[0];
+  let linkedProduct: { gstRate: number; category: string } | null = null;
+  if (
+    (body.gstRate === undefined || body.gstRate === null || body.gstRate === "") &&
+    firstItem?.productId
+  ) {
+    linkedProduct = await prisma.product.findUnique({
+      where: { id: firstItem.productId },
+      select: { gstRate: true, category: true },
+    });
+  }
+
+  const gstRate = resolveDefaultGstRate({
+    explicitGstRate: body.gstRate,
+    productGstRate: linkedProduct?.gstRate,
+    name: firstItem?.productTitle,
+    category: linkedProduct?.category,
+  });
   if (gstRate === null || gstRate < 0 || gstRate > 28) {
     return NextResponse.json({ error: "gstRate must be between 0 and 28" }, { status: 400 });
   }
